@@ -38,27 +38,36 @@ VK_V = 0x56
 
 class KEYBDINPUT(ctypes.Structure):
     _fields_ = [
-        ("wVk", ctypes.c_ushort), ("wScan", ctypes.c_ushort),
-        ("dwFlags", ctypes.c_ulong), ("time", ctypes.c_ulong),
-        ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong)),
-    ]
-
-class MOUSEINPUT(ctypes.Structure):
-    _fields_ = [
-        ("dx", ctypes.c_long), ("dy", ctypes.c_long),
-        ("mouseData", ctypes.c_ulong), ("dwFlags", ctypes.c_ulong),
+        ("wVk", ctypes.c_ushort),
+        ("wScan", ctypes.c_ushort),
+        ("dwFlags", ctypes.c_ulong),
         ("time", ctypes.c_ulong),
         ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong)),
     ]
 
+
+class MOUSEINPUT(ctypes.Structure):
+    _fields_ = [
+        ("dx", ctypes.c_long),
+        ("dy", ctypes.c_long),
+        ("mouseData", ctypes.c_ulong),
+        ("dwFlags", ctypes.c_ulong),
+        ("time", ctypes.c_ulong),
+        ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong)),
+    ]
+
+
 class HARDWAREINPUT(ctypes.Structure):
     _fields_ = [
         ("uMsg", ctypes.c_ulong),
-        ("wParamL", ctypes.c_ushort), ("wParamH", ctypes.c_ushort),
+        ("wParamL", ctypes.c_ushort),
+        ("wParamH", ctypes.c_ushort),
     ]
+
 
 class _INPUT_UNION(ctypes.Union):
     _fields_ = [("ki", KEYBDINPUT), ("mi", MOUSEINPUT), ("hi", HARDWAREINPUT)]
+
 
 class INPUT(ctypes.Structure):
     _fields_ = [("type", ctypes.c_ulong), ("union", _INPUT_UNION)]
@@ -77,8 +86,10 @@ def send_ctrl_v():
     events = [
         _key_event(VK_MENU, up=True),
         _key_event(VK_SHIFT, up=True),
-        _key_event(VK_CONTROL), _key_event(VK_V),
-        _key_event(VK_V, up=True), _key_event(VK_CONTROL, up=True),
+        _key_event(VK_CONTROL),
+        _key_event(VK_V),
+        _key_event(VK_V, up=True),
+        _key_event(VK_CONTROL, up=True),
     ]
     arr = (INPUT * len(events))(*events)
     user32.SendInput(len(events), arr, ctypes.sizeof(INPUT))
@@ -87,9 +98,11 @@ def send_ctrl_v():
 def get_foreground_window():
     return user32.GetForegroundWindow()
 
+
 def set_foreground_window(hwnd):
     if hwnd:
         user32.SetForegroundWindow(hwnd)
+
 
 def is_process_alive(pid):
     PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -106,6 +119,7 @@ def is_process_alive(pid):
 # Config
 try:
     from dotenv import load_dotenv
+
     load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 except ImportError:
     pass
@@ -124,6 +138,7 @@ paste_lock = threading.Lock()
 
 
 audio_chunk_count = 0
+
 
 def audio_callback(indata, frames, time_info, status):
     global audio_chunk_count
@@ -192,8 +207,11 @@ class LiveSession:
         try:
             # websockets v11-12 uses extra_headers, v13+ uses additional_headers
             import inspect
+
             ws_params = inspect.signature(websockets.connect).parameters
-            header_kwarg = "additional_headers" if "additional_headers" in ws_params else "extra_headers"
+            header_kwarg = (
+                "additional_headers" if "additional_headers" in ws_params else "extra_headers"
+            )
             async with websockets.connect(url, **{header_kwarg: headers}) as ws:
                 print("  [WS connected]")
                 sender = asyncio.create_task(self._send_audio(ws))
@@ -207,9 +225,7 @@ class LiveSession:
         loop = asyncio.get_event_loop()
         while not self._stop.is_set():
             try:
-                chunk = await loop.run_in_executor(
-                    None, lambda: audio_queue.get(timeout=0.1)
-                )
+                chunk = await loop.run_in_executor(None, lambda: audio_queue.get(timeout=0.1))
                 await ws.send(chunk)
             except queue.Empty:
                 continue
@@ -277,9 +293,11 @@ def stop_recording():
 
     if session:
         session.stop()
+
         def cleanup():
             session.finish()
             print(f"\nDone. (audio chunks: {audio_chunk_count})")
+
         threading.Thread(target=cleanup, daemon=True).start()
 
 
@@ -344,11 +362,15 @@ def main():
     if args.watchdog:
         threading.Thread(target=parent_watchdog, daemon=True).start()
 
-    dev_info = sd.query_devices(kind='input')
+    dev_info = sd.query_devices(kind="input")
     print("=" * 50)
     print("  voice-input-windows (LIVE)")
     print(f"  Input: {dev_info['name']}")
-    print(f"  Hold [{args.hotkey.upper()}]" + ("" if args.no_mouse else " or [MIDDLE MOUSE]") + " to talk")
+    print(
+        f"  Hold [{args.hotkey.upper()}]"
+        + ("" if args.no_mouse else " or [MIDDLE MOUSE]")
+        + " to talk"
+    )
     print(f"  Press [{args.quit_key.upper()}] to quit")
     print("=" * 50)
 
@@ -363,6 +385,7 @@ def main():
 
     # Hotkey - hold to talk (suppress repeats)
     _hotkey_held = False
+
     def _hotkey_handler(e):
         nonlocal _hotkey_held
         if e.event_type == "down":
@@ -372,6 +395,7 @@ def main():
         else:
             _hotkey_held = False
             stop_recording()
+
     keyboard.hook_key(args.hotkey, _hotkey_handler)
 
     # Mouse middle button - hold to talk
