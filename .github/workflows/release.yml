@@ -42,7 +42,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to PyPI (if PYPI_TOKEN secret is set)
-        if: ${{ secrets.PYPI_TOKEN != '' }}
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
+        if: env.UV_PUBLISH_TOKEN != ''
         run: uv publish
