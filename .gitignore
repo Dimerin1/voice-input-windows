@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# uv / pip
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# PyInstaller / Nuitka build artifacts (Plan 03-03 may produce these)
+build/
+*.spec
+*.exe
+__pyinstaller__/
+__nuitka__/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+credentials.json
+
+# Tests / coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
