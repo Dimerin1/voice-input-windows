@@ -30,6 +30,12 @@ dependencies = [
   "python-dotenv>=1.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.5",
+]
+
 [project.scripts]
 voice-input = "voice_input:main"
 
@@ -57,3 +63,9 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "requires_deepgram: test requires a real DEEPGRAM_API_KEY to run (skipped in CI)",
+]
