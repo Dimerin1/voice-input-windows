@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0",
+  "description": "Push-to-talk voice dictation for Windows. Hold a hotkey, speak, release. Deepgram streaming + SendInput paste.",
+  "homepage": "https://github.com/Dimerin1/voice-input-windows",
+  "license": "MIT",
+  "depends": "python311",
+  "url": "https://github.com/Dimerin1/voice-input-windows/archive/refs/tags/v0.1.0.tar.gz",
+  "extract_dir": "voice-input-windows-0.1.0",
+  "installer": {
+    "script": [
+      "python -m pip install --user --upgrade pip",
+      "python -m pip install --user voice-input-windows"
+    ]
+  },
+  "uninstaller": {
+    "script": [
+      "python -m pip uninstall -y voice-input-windows"
+    ]
+  },
+  "bin": "voice-input.exe",
+  "checkver": {
+    "github": "https://github.com/Dimerin1/voice-input-windows"
+  },
+  "autoupdate": {
+    "url": "https://github.com/Dimerin1/voice-input-windows/archive/refs/tags/v$version.tar.gz"
+  }
+}
